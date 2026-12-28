@@ -102,3 +102,9 @@ img{display:block;max-width:100%}a{color:var(--maroon);text-decoration:none}a:ho
         padding: 5px;
     }
 }
+
+/* CFBC_YOUTUBE_PREVIEW_V1 */
+.cfbc-youtube-player{width:100%;max-width:100%;margin:12px 0 14px;background:#000;border-radius:8px;overflow:hidden}
+.cfbc-youtube-frame{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:180px;border:0}
+.media-panel:has(.cfbc-youtube-player) .media-copy{flex:1 1 0;width:100%;min-width:0}
+@media(max-width:640px){.media-panel:has(.cfbc-youtube-player){display:block}.media-panel:has(.cfbc-youtube-player) .record-thumb{display:none}.media-panel:has(.cfbc-youtube-player) .media-copy{width:100%}}
