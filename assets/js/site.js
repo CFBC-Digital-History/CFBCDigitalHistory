@@ -193,12 +193,17 @@ function detail(){
  let media=link&&r.access==='external_permission'?'<h2>Watch interview</h2><p>This video is hosted on '+esc(r.provider||'an external service')+'. Access may require permission or institutional sign-in.</p><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(link)+'">Open in Microsoft Stream ↗</a>':link?'<h2>Digital file</h2><p>Open the linked source in a new tab.</p><a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open digital item ↗</a>'+(download&&download!==link?' <a class="btn" href="'+esc(download)+'" target="_blank" rel="noopener noreferrer">Download file ↗</a>':''):'<h2>Catalog record only</h2><p>'+(r.access==='access_review'?'Access restrictions require review before a digital file can be made available.':'A verified digital file has not yet been linked. Contact CFBC Library Services for access information.')+'</p>';
  
  // CFBC_YOUTUBE_PREVIEW_V1
- const cfbcVideoMatch = /^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(String(r.mediaUrl||''));
+ // CFBC_YOUTUBE_TIMESTAMPS_V2
+ const cfbcVideoMatch = /^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})(?:&t=([0-9]{1,8})s?)?$/.exec(String(r.mediaUrl||''));
  if (cfbcVideoMatch) {
    const videoId=cfbcVideoMatch[1];
-   const watchUrl='https://www.youtube.com/watch?v='+videoId;
-   const playerUrl='https://www.youtube-nocookie.com/embed/'+videoId;
-   media='<h2>Watch video</h2><div class="cfbc-youtube-player"><iframe class="cfbc-youtube-frame" src="'+playerUrl+'" title="YouTube video player: '+esc(r.title)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p>This video is hosted externally on YouTube. If playback is unavailable here, use the source link.</p><a class="btn" href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>';
+   const startSeconds=cfbcVideoMatch[2] ? Number(cfbcVideoMatch[2]) : 0;
+   const startLabel=Math.floor(startSeconds/60)+':'+String(startSeconds%60).padStart(2,'0');
+   const watchUrl='https://www.youtube.com/watch?v='+videoId+(startSeconds?'&t='+startSeconds+'s':'');
+   const playerUrl='https://www.youtube-nocookie.com/embed/'+videoId+(startSeconds?'?start='+startSeconds:'');
+   const heading=startSeconds?'Watch chapter from '+startLabel:'Watch video';
+   const playbackNote=startSeconds?'Playback begins at '+startLabel+' and continues normally.':'This video is hosted externally on YouTube.';
+   media='<h2>'+esc(heading)+'</h2><div class="cfbc-youtube-player"><iframe class="cfbc-youtube-frame" src="'+esc(playerUrl)+'" title="YouTube video player: '+esc(r.title)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p>'+esc(playbackNote)+' If playback is unavailable here, use the source link.</p><a class="btn" href="'+esc(watchUrl)+'" target="_blank" rel="noopener noreferrer">Watch on YouTube'+(startSeconds?' from '+esc(startLabel):'')+' ↗</a>';
  }
 let fields=[['Identifier',r.identifier||r.id],['Title',r.title],['Date',titleDate(r)],['Date precision',r.datePrecision],['Creator',r.creator],['Interviewee',r.interviewee],['Source category',r.category],['Subcollection',r.subcategory],['Theme',r.theme+(r.themeStatus==='provisional'?' (provisional)':'')],['Series',r.series],['Item type',r.type],['Digital format',r.format],['Language',r.language==='eng'?'English':r.language],['Subjects',r.subject],['Source',r.source],['Newspaper title',r.newspaper],['Publication date',r.publicationDate],['Publication page',r.publicationPage],['Date verification note',r.dateNote],['Metadata review status',r.metadataStatus==='needs_review'?'Needs review':r.metadataStatus],['Rights',r.rights||r.rightsStatement||'Rights not recorded']].filter(([,value])=>value&&value!=='Not verified');
  let citation=[r.creator&&r.creator!=='Not verified'?r.creator:null,'“'+r.title+'.”',r.date?titleDate(r)+'.':null,r.newspaper?r.newspaper+'.':null,r.publicationPage?'p. '+r.publicationPage+'.':null,'Researching the History of the CFBC, '+(r.identifier||r.id)+'.'].filter(Boolean).join(' ');
